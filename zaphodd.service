@@ -1,9 +1,9 @@
 [Unit]
-Description=Keychron K4 Ultra switch for HP monitors
+Description=Zaphodd — Keychron K4 Ultra switch for HP monitors
 After=systemd-modules-load.service
 
 [Service]
-ExecStart=/usr/bin/python3 -I -u /usr/local/sbin/keychron-kvm run
+ExecStart=/usr/bin/python3 -I -u /usr/local/sbin/zaphodd run
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=yes

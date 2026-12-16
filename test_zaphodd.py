@@ -6,9 +6,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import keychron_kvm as kvm
+import zaphodd as kvm
 
-PROFILE = Path(__file__).with_name("keychron-kvm.example.ini")
+PROFILE = Path(__file__).with_name("zaphodd.example.ini")
 DISPLAYS = """Display 1
    I2C bus: /dev/i2c-18
    Serial number: PANEL-R

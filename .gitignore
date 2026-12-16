@@ -1,7 +1,7 @@
 __pycache__/
 *.py[cod]
 *.ini
-!keychron-kvm.example.ini
+!zaphodd.example.ini
 *.log
 .DS_Store
 .env*

@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Switch two displays when a Keychron K4 Ultra changes radio modes."""
+"""Zaphodd switches two displays when a Keychron K4 Ultra changes radio modes."""
 import argparse
 import configparser
 import fcntl
@@ -12,7 +12,7 @@ import time
 from contextlib import ExitStack
 from pathlib import Path
 
-CONFIG = Path("/etc/keychron-kvm.ini")
+CONFIG = Path("/etc/zaphodd.ini")
 SCREENS = {}
 MODES = {
     "mac": ("Mac", "Mac"),
@@ -210,7 +210,7 @@ def switch(mode, automatic=False):
                 pending[s] = str(exc)
     for s in SCREENS:
         if s in pending:
-            print(f"{s} HP bus {buses[s]}: switch sent, verification inconclusive ({pending[s]}). Run keychron-kvm status.", file=sys.stderr)
+            print(f"{s} HP bus {buses[s]}: switch sent, verification inconclusive ({pending[s]}). Run sudo /usr/local/sbin/zaphodd status.", file=sys.stderr)
         else:
             show(s, targets[s])
     return int(bool(pending))
@@ -253,11 +253,12 @@ def sample(q, e):
 
 
 def watch(preview):
+    # Share the lock with the original watcher during upgrades.
     lock = open('/run/keychron-kvm.lock', 'a')
     try:
         fcntl.flock(lock, fcntl.LOCK_EX|fcntl.LOCK_NB)
     except BlockingIOError:
-        sys.exit('Watcher active. Stop keychron-kvm.service before preview.')
+        sys.exit('Watcher active. Stop zaphodd.service before preview.')
     last = None
     while True:
         try:
