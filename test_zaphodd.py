@@ -1,6 +1,7 @@
 """Hardware-free tests. Run with python3 -m unittest -v."""
 import itertools
 import socket
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -57,6 +58,42 @@ class KVMTests(unittest.TestCase):
                     self.state = {"2": left, "18": right}
                     self.assertEqual(kvm.switch(mode), 0)
                     self.assertEqual(tuple(self.state.values()), expected)
+
+    def run_manual(self, mode):
+        with (patch.object(sys, "argv", ["zaphodd", mode]),
+              patch.object(kvm, "CONFIG", self.config),
+              patch.object(kvm.os, "geteuid", return_value=0),
+              patch.object(kvm, "watch") as watch,
+              patch.object(kvm, "devices") as devices,
+              patch.object(kvm.subprocess, "run") as subprocess_run,
+              patch.object(kvm, "locked_switch", wraps=kvm.switch) as command):
+            try:
+                return kvm.main()
+            finally:
+                command.assert_called_once_with(mode)
+                watch.assert_not_called()
+                devices.assert_not_called()
+                subprocess_run.assert_not_called()
+
+    def test_manual_cli_without_receiver_or_service(self):
+        for mode, expected in {
+            "status": (17, 15), "mac": (17, 15), "dell": (15, 17),
+            "left": (15, 15), "right": (17, 17), "swap": (15, 17),
+        }.items():
+            with self.subTest(mode=mode):
+                self.state = {"2": 17, "18": 15}
+                self.writes.clear()
+                self.assertEqual(self.run_manual(mode), 0)
+                self.assertEqual(tuple(self.state.values()), expected)
+                if mode == "status":
+                    self.assertEqual(self.writes, [])
+
+    def test_manual_cli_missing_display_sends_no_writes(self):
+        with patch.object(kvm, "ddc", return_value=DISPLAYS.split("Display 2")[0]) as ddc:
+            with self.assertRaisesRegex(RuntimeError, "Could not identify both"):
+                self.run_manual("dell")
+        ddc.assert_called_once_with("detect")
+        self.assertEqual(self.writes, [])
 
     def test_split_guard(self):
         self.state["2"] = 15
