@@ -63,14 +63,32 @@ The first things to test are the receiver and the monitor inputs. You can test t
 
 ## Roadmap
 
-These are open tasks. Follow the issue links for acceptance criteria and discussion.
+These are planned changes. The checklist lives in the README so you can track progress in your own fork. Each link opens the upstream issue with acceptance criteria.
 
-- [ ] [Try other keyboards and receiver firmware](https://github.com/tjspinks/Zaphodd/issues/2)
-- [ ] [Support other input codes, display models and monitor counts](https://github.com/tjspinks/Zaphodd/issues/3)
-- [ ] [Add a read-only compatibility check for docks and adapters](https://github.com/tjspinks/Zaphodd/issues/4)
-- [ ] [Test more host combinations and decouple host names from operating systems](https://github.com/tjspinks/Zaphodd/issues/5)
-- [ ] [Distinguish keyboard sleep from an intentional switch](https://github.com/tjspinks/Zaphodd/issues/1)
-- [ ] [Handle quick flips while the displays are still switching](https://github.com/tjspinks/Zaphodd/issues/6)
+**New here?** Start with [the setup guide](https://github.com/tjspinks/Zaphodd/issues/7) or [manual switching tests](https://github.com/tjspinks/Zaphodd/issues/8). Fork the repo, create a branch and run `python3 -m unittest -v`. You can keep the change in your fork or open a PR linking the issue. Include your test results and redact hardware identifiers.
+
+### P0 · Make a second desk easy to configure
+
+- [ ] [#7 · Lead the README with a general setup guide and move the original desk to examples](https://github.com/tjspinks/Zaphodd/issues/7)
+- [ ] [#4 · Add zaphodd discover and doctor for display and receiver checks](https://github.com/tjspinks/Zaphodd/issues/4)
+- [ ] [#5 · Make host names and per-display input codes configurable](https://github.com/tjspinks/Zaphodd/issues/5)
+
+### P1 · Support more layouts and separate the hardware interfaces
+
+- [ ] [#8 · Make manual switching usable with any keyboard](https://github.com/tjspinks/Zaphodd/issues/8)
+- [ ] [#1 · Test sleep and wake without moving displays](https://github.com/tjspinks/Zaphodd/issues/1)
+- [ ] [#6 · Handle rapid flips, slow DDC responses and configurable timing](https://github.com/tjspinks/Zaphodd/issues/6)
+- [ ] [#9 · Separate switch triggers from monitor actions](https://github.com/tjspinks/Zaphodd/issues/9)
+- [ ] [#10 · Isolate Linux DDC and platform-specific device access](https://github.com/tjspinks/Zaphodd/issues/10)
+- [ ] [#3 · Support one or more monitors and named display layouts](https://github.com/tjspinks/Zaphodd/issues/3) — After #5.
+- [ ] [#11 · Guide first-time setup with zaphodd init](https://github.com/tjspinks/Zaphodd/issues/11) — After #3, #4 and #5.
+
+### P2 · Add devices, triggers and controller platforms
+
+- [ ] [#2 · Support additional keyboard and receiver profiles](https://github.com/tjspinks/Zaphodd/issues/2) — Driver work follows #9. Hardware reports welcome now.
+- [ ] [#14 · Add opt-in triggers for hotkeys, USB events and local automation](https://github.com/tjspinks/Zaphodd/issues/14) — After #9.
+- [ ] [#12 · Add a native Windows controller](https://github.com/tjspinks/Zaphodd/issues/12) — After #9 and #10.
+- [ ] [#13 · Add a native macOS controller](https://github.com/tjspinks/Zaphodd/issues/13) — After #9 and #10.
 
 ## Upgrading from Keychron KVM
 
