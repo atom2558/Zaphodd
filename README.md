@@ -1,65 +1,36 @@
 # Zaphodd
 
-**One keyboard switch, two computers, two monitors.** Flip a Keychron K4 Ultra 8K to Bluetooth and both displays show the Mac. Flip it to 2.4 GHz and both show the Linux PC.
+**Switch two monitors between two computers from Linux.** Switch manually
+with any keyboard, or let a supported Keychron receiver trigger the switch.
 
-[Check your setup](#will-it-work-on-my-desk) · [Manual-only setup](#manual-only-setup) · [Try preview](#try-it-on-linux) · [Roadmap](#roadmap) · [Report hardware](https://github.com/tjspinks/Zaphodd/issues/new?template=hardware.md)
+[Quick start](#quick-start) · [Manual-only setup](#manual-only-setup) · [Preview automatic switching](#preview-automatic-switching) · [Reference desk](examples/macbook-startech-dell.md) · [Roadmap](#roadmap)
 
-I wanted to stop reaching behind two monitors every time I swapped computers. The keyboard already had a switch for Bluetooth and 2.4 GHz. All I needed was a way for the screens to notice.
+## Quick start
 
-A small Python service on my Ubuntu Dell listens to the Keychron receiver and changes the inputs on both HP displays over their existing cables. The Mac stays on a single USB-C dock cable. I spent **$0 on extra hardware**.
+- **Receiver host:** The Linux computer running Zaphodd. It needs direct or
+  compatible DDC/CI access to both monitors even while they show the other host.
+  Only the automatic path needs the keyboard's USB receiver attached here.
+- **Bluetooth host:** The other computer, paired to the keyboard in automatic
+  mode. It only supplies video and keyboard input; it does not run Zaphodd.
+  The `mac` and `dell` commands name input sets, not required computer brands.
+- **Two monitors:** Enable DDC/CI in their menus. Each needs a distinct EDID
+  text serial and a working input for each computer. Some docks or displays
+  block DDC/CI when their input is inactive, so test this in both directions.
+- **Keyboard and pointer:** Manual mode works without a receiver. Automatic
+  mode currently targets the Keychron K4 Ultra 8K with Ultra-Link 8K receiver
+  (`3434:d028`) and matching HID descriptors; a brand or USB ID alone does not
+  establish support. Keep a pointer paired with each host. Zaphodd does not
+  switch USB peripherals or share a clipboard.
 
-| Keychron mode | Keyboard goes to | Left HP | Right HP |
-|---|---|---|---|
-| Bluetooth | MacBook Pro | HDMI | DisplayPort |
-| 2.4 GHz | Dell | DisplayPort | HDMI |
+Start with [manual mode](#manual-only-setup). For an automatic setup, try
+[preview](#preview-automatic-switching) before enabling a service. Native
+Windows and macOS controllers, other receivers, and additional monitor layouts
+are [planned](#roadmap), not part of current support. See the
+[original MacBook, StarTech and Dell desk](examples/macbook-startech-dell.md)
+for the verified wiring and a redacted configuration example.
 
-The trackpad stays with the Mac and the trackball stays with the Dell. This project switches video and follows the keyboard. It doesn't route USB peripherals or share a clipboard.
-
-## Wiring
-
-```mermaid
-flowchart TB
-    K["Keychron K4 Ultra 8K"]
-    M["MacBook Pro M4"]
-    D["Dell · Ubuntu 22.04"]
-    S["StarTech 116N-USBC-DOCK"]
-    L["Left HP E27 G5"]
-    R["Right HP E27 G5"]
-    K -.->|Bluetooth| M
-    K -.->|2.4 GHz receiver| D
-    M ==>|USB-C + charging| S
-    S -->|HDMI 3 · native| L
-    S -->|DisplayPort · DisplayLink| R
-    D -->|Direct DisplayPort + DDC/CI| L
-    D -->|Direct HDMI + DDC/CI| R
-    style M fill:#174593,color:#fff
-    style S fill:#174593,color:#fff
-    style D fill:#116047,color:#fff
-    style K fill:#6d3399,color:#fff
-```
-
-The trick is that these monitors answer DDC/CI requests from the Dell **even while displaying the Mac**. Each HP gets its own direct connection to the Dell. The StarTech only handles the Mac side. This wiring uses DisplayLink Manager on macOS for the right display. No Mac software is needed for the automation itself.
-
-## Will it work on my desk?
-
-The first things to test are the receiver and the monitor inputs. You can test them separately. Even if your keyboard is unsupported, the [manual-only setup](#manual-only-setup) can still switch compatible monitors.
-
-| Component | Working reference | What matters for another setup |
-|---|---|---|
-| Keyboard | Keychron K4 Ultra 8K with Ultra-Link 8K | The current watcher expects USB ID `3434:d028`, matching HID descriptors and specific reply bytes. A matching brand alone is insufficient. |
-| Receiver host | Dell running Ubuntu 22.04.5 | Linux with hidraw, I²C and ddcutil. The bundled background service uses systemd. |
-| Bluetooth host | MacBook Pro M4 | This computer only needs keyboard pairing and video outputs. Other hosts are unverified. |
-| Displays | Two HP E27 G5 monitors | Two unique text serials and HDMI-1 plus DisplayPort-1 per screen. Swap the codes per screen in [the example config](zaphodd.example.ini) to match your cables. |
-| Video path | Dell direct, Mac via StarTech | The Linux side must reach both monitors over DDC/CI while the other input is active. Test this before relying on a dock or adapter. |
-
-**Tried a different setup?** [Share a hardware report](https://github.com/tjspinks/Zaphodd/issues/new?template=hardware.md). A failed check helps narrow down support too. Omit serial numbers, network addresses and raw device dumps.
-
-### Test coverage and limits
-
-- The original setup switched both ways on Ubuntu 22.04.5 with Python 3.10, ddcutil 1.2.2 and the Keychron Ultra-Link 8K receiver `3434:d028`. The packaged version combines the original helper and watcher and has been tested with simulated hardware.
-- Enable DDC/CI in both display menus. The current input codes are HDMI-1 (0x11) and DisplayPort-1 (0x0f).
-- Keep a way to switch inputs manually. A radio disconnect can mean power loss, sleep or a different Bluetooth device. The Dell cannot confirm the Mac is awake or paired. Idle sleep and battery impact remain unverified.
-- Already running the old watcher? See [upgrading](#upgrading-from-keychron-kvm) before starting another one.
+[Tried other hardware? Report what worked](https://github.com/tjspinks/Zaphodd/issues/new?template=hardware.md).
+Omit serials, network addresses and raw device dumps.
 
 ## Manual-only setup
 
@@ -72,7 +43,8 @@ Start in the [downloaded project](https://github.com/tjspinks/Zaphodd/archive/re
 1. Install Python 3 and `ddcutil`, load `i2c-dev` if needed, and run
    `sudo ddcutil detect`. Note each display's **text** serial.
 2. Copy `zaphodd.example.ini` to `/etc/zaphodd.ini` if no configuration exists.
-   Edit the two serials and the four input codes to match your cabling. The
+   Use [the config template](zaphodd.example.ini) and your monitor's input codes.
+   Replace both serials and all four codes as needed. The
    names `mac` and `dell` identify the two input sets, not required brands.
 3. From the checkout, run `sudo python3 -I zaphodd.py status`. It should show
    both inputs. Try `dell` and `mac` one at a time, checking `status` after
@@ -131,35 +103,23 @@ The repo rename leaves your running installation unchanged. You can keep using i
 
 To roll back, stop and disable `zaphodd.service` before enabling the old watcher. Both versions share a watcher lock to prevent simultaneous polling.
 
-## Try it on Linux
+## Preview automatic switching
 
-On the Linux receiver host, [download the project](https://github.com/tjspinks/Zaphodd/archive/refs/heads/main.zip) or clone it.
-
-```bash
-git clone https://github.com/tjspinks/Zaphodd.git
-cd Zaphodd
-```
-
-Run the next commands from the project directory. Review the code first. It uses root for raw HID and I²C access. It requires no Python packages, network listener, SSH key or sudoers change.
+On the Linux receiver host, complete the manual checks first. Stop any running
+Zaphodd or legacy watcher; see [upgrading](#upgrading-from-keychron-kvm) if
+migrating. From the project directory, review the script and run:
 
 ```bash
-sudo apt install python3 ddcutil
-sudo modprobe i2c-dev
-sudo ddcutil detect
 sudo python3 -I zaphodd.py preview
 ```
 
-Start on Bluetooth. Follow the prompts, then leave the keyboard idle long enough to sleep and wake it. Preview sends protocol queries and prints proposed actions without changing any monitor inputs. Press Ctrl+C to exit. If sleep triggers an unwanted switch, use manual mode only.
-
-Copy the **text** serial from each display's EDID section into the matching side. Use the serial printed on the monitor to confirm left and right. Keep the actual config outside Git.
-
-```bash
-sudo test -e /etc/zaphodd.ini || sudo install -m 600 zaphodd.example.ini /etc/zaphodd.ini
-sudoedit /etc/zaphodd.ini
-sudo python3 -I zaphodd.py status
-```
-
-The first command preserves an existing config. With both screens showing the Mac, status should show left HDMI and right DisplayPort for the pictured layout. Check again from the Dell side. If that fails, check DDC/CI and try `sudo ddcutil --display 1 getvcp 60` for each display number. Some monitors ignore the inactive input.
+Start on Bluetooth and follow the prompts. Try both directions, then leave
+the keyboard idle and wake it. Preview sends receiver queries but does not
+change display inputs. Press Ctrl+C to exit. A receiver disconnect can mean
+power loss, sleep or a different Bluetooth device; it does not confirm that
+the other host is awake or paired. Battery impact is unverified. If preview
+would trigger an unwanted switch, leave the watcher disabled and use manual
+mode. Use the monitor's physical input menu if a manual switch goes wrong.
 
 ## Install and test
 
@@ -179,7 +139,7 @@ sudo systemctl enable --now zaphodd.service
 sudo journalctl -fu zaphodd.service
 ```
 
-Startup records the current radio state without moving the screens. Flip the switch after the baseline appears. Give the monitors time to settle between flips. On my desk, verification completed 11–12 seconds after each switch request. Ctrl+C exits the log view. The service keeps running.
+Startup records the current radio state without moving the screens. Flip the switch after the baseline appears. Give the monitors time to settle between flips. Ctrl+C exits the log view. The service keeps running.
 
 ### Manual controls
 
