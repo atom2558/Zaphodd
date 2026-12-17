@@ -1,6 +1,8 @@
 # Reference desk: MacBook, StarTech dock and Ubuntu Dell
 
-This is the original setup, not a hardware requirement. Start with the
+I got tired of reaching behind two monitors to change inputs. My keyboard already had a switch for Bluetooth and 2.4 GHz, so I made both screens follow it. I used the cables, dock and receiver I already owned and spent **$0 on extra hardware**.
+
+This is the original setup. Start with the
 [general quick start](../README.md#quick-start) for a different pair of computers.
 
 | Component | Reference hardware |
