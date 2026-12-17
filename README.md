@@ -14,7 +14,9 @@ with any keyboard, or let a supported Keychron receiver trigger the switch.
   mode. It only supplies video and keyboard input; it does not run Zaphodd.
   The `mac` and `dell` commands name input sets, not required computer brands.
 - **Two monitors:** Enable DDC/CI in their menus. Each needs a distinct EDID
-  text serial and a working input for each computer. Some docks or displays
+  text serial. **Each monitor currently requires one HDMI-1 input (`0x11`) and one
+  DisplayPort-1 input (`0x0f`).** Either computer can use either input. Other
+  input codes are tracked in [#5](https://github.com/tjspinks/Zaphodd/issues/5). Some docks or displays
   block DDC/CI when their input is inactive, so test this in both directions.
 - **Keyboard and pointer:** Manual mode works without a receiver. Automatic
   mode currently targets the Keychron K4 Ultra 8K with Ultra-Link 8K receiver
@@ -43,8 +45,8 @@ Start in the [downloaded project](https://github.com/tjspinks/Zaphodd/archive/re
 1. Install Python 3 and `ddcutil`, load `i2c-dev` if needed, and run
    `sudo ddcutil detect`. Note each display's **text** serial.
 2. Copy `zaphodd.example.ini` to `/etc/zaphodd.ini` if no configuration exists.
-   Use [the config template](zaphodd.example.ini) and your monitor's input codes.
-   Replace both serials and all four codes as needed. The
+   In [the config template](zaphodd.example.ini), replace both serials. For each
+   monitor, swap `0x11` and `0x0f` if your cables are reversed. The
    names `mac` and `dell` identify the two input sets, not required brands.
 3. From the checkout, run `sudo python3 -I zaphodd.py status`. It should show
    both inputs. Try `dell` and `mac` one at a time, checking `status` after
@@ -72,11 +74,11 @@ shortcut to an editable script in a home directory.
 
 Checked items are complete. The checklist lives in the README so you can track progress in your own fork. Each link opens the upstream issue with acceptance criteria.
 
-**New here?** Start with [the setup guide](https://github.com/tjspinks/Zaphodd/issues/7). Fork the repo, create a branch and run `python3 -m unittest -v`. You can keep the change in your fork or open a PR linking the issue. Include your test results and redact hardware identifiers.
+**New here?** Start with the [quick start](#quick-start) and pick an unchecked task. Fork the repo, create a branch and run `python3 -m unittest -v`. You can keep the change in your fork or open a PR linking the issue. Include your test results and redact hardware identifiers.
 
 ### P0 · Make a second desk easy to configure
 
-- [ ] [#7 · Lead the README with a general setup guide and move the original desk to examples](https://github.com/tjspinks/Zaphodd/issues/7)
+- [x] [#7 · Lead the README with a general setup guide and move the original desk to examples](https://github.com/tjspinks/Zaphodd/issues/7)
 - [ ] [#4 · Add zaphodd discover and doctor for display and receiver checks](https://github.com/tjspinks/Zaphodd/issues/4)
 - [ ] [#5 · Make host names and per-display input codes configurable](https://github.com/tjspinks/Zaphodd/issues/5)
 
