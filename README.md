@@ -2,7 +2,7 @@
 
 **One keyboard switch, two computers, two monitors.** Flip a Keychron K4 Ultra 8K to Bluetooth and both displays show the Mac. Flip it to 2.4 GHz and both show the Linux PC.
 
-[Check your setup](#will-it-work-on-my-desk) · [Try preview](#try-it-on-linux) · [Roadmap](#roadmap) · [Report hardware](https://github.com/tjspinks/Zaphodd/issues/new?template=hardware.md)
+[Check your setup](#will-it-work-on-my-desk) · [Manual-only setup](#manual-only-setup) · [Try preview](#try-it-on-linux) · [Roadmap](#roadmap) · [Report hardware](https://github.com/tjspinks/Zaphodd/issues/new?template=hardware.md)
 
 I wanted to stop reaching behind two monitors every time I swapped computers. The keyboard already had a switch for Bluetooth and 2.4 GHz. All I needed was a way for the screens to notice.
 
@@ -42,7 +42,7 @@ The trick is that these monitors answer DDC/CI requests from the Dell **even whi
 
 ## Will it work on my desk?
 
-The first things to test are the receiver and the monitor inputs. You can test them separately. Even if your keyboard is unsupported, the [manual commands](#manual-controls) can still switch compatible monitors.
+The first things to test are the receiver and the monitor inputs. You can test them separately. Even if your keyboard is unsupported, the [manual-only setup](#manual-only-setup) can still switch compatible monitors.
 
 | Component | Working reference | What matters for another setup |
 |---|---|---|
@@ -61,11 +61,46 @@ The first things to test are the receiver and the monitor inputs. You can test t
 - Keep a way to switch inputs manually. A radio disconnect can mean power loss, sleep or a different Bluetooth device. The Dell cannot confirm the Mac is awake or paired. Idle sleep and battery impact remain unverified.
 - Already running the old watcher? See [upgrading](#upgrading-from-keychron-kvm) before starting another one.
 
+## Manual-only setup
+
+**Any keyboard works.** You can leave the receiver unplugged and skip the watcher. Run these steps on the Linux
+computer connected to both displays. It must be able to read both monitors over
+DDC/CI even when they show the other computer. Enable DDC/CI in each monitor menu.
+
+Start in the [downloaded project](https://github.com/tjspinks/Zaphodd/archive/refs/heads/main.zip) directory. Review the script before running it with sudo.
+
+1. Install Python 3 and `ddcutil`, load `i2c-dev` if needed, and run
+   `sudo ddcutil detect`. Note each display's **text** serial.
+2. Copy `zaphodd.example.ini` to `/etc/zaphodd.ini` if no configuration exists.
+   Edit the two serials and the four input codes to match your cabling. The
+   names `mac` and `dell` identify the two input sets, not required brands.
+3. From the checkout, run `sudo python3 -I zaphodd.py status`. It should show
+   both inputs. Try `dell` and `mac` one at a time, checking `status` after
+   each. Try `left` or `right` for a split and `swap` to invert the layout.
+   Skip all watcher and service installation steps.
+
+If status cannot identify both monitors, wake them and check the serials,
+cables and input settings before retrying. A missing monitor at discovery
+prevents both writes. A display can still fail after a write starts. Use its
+physical input menu if needed, then use `status` and a known working `mac` or
+`dell` command to recover.
+
+**Optional shortcut.** Install the script in a root-owned location.
+
+```bash
+sudo install -o root -g root -m 755 zaphodd.py /usr/local/sbin/zaphodd
+```
+
+Configure your desktop's shortcut to launch a terminal running
+`sudo /usr/local/sbin/zaphodd swap` so it can ask for your password. Do not
+make the script user-writable, add a passwordless sudo rule, or bind the
+shortcut to an editable script in a home directory.
+
 ## Roadmap
 
-These are planned changes. The checklist lives in the README so you can track progress in your own fork. Each link opens the upstream issue with acceptance criteria.
+Checked items are complete. The checklist lives in the README so you can track progress in your own fork. Each link opens the upstream issue with acceptance criteria.
 
-**New here?** Start with [the setup guide](https://github.com/tjspinks/Zaphodd/issues/7) or [manual switching tests](https://github.com/tjspinks/Zaphodd/issues/8). Fork the repo, create a branch and run `python3 -m unittest -v`. You can keep the change in your fork or open a PR linking the issue. Include your test results and redact hardware identifiers.
+**New here?** Start with [the setup guide](https://github.com/tjspinks/Zaphodd/issues/7). Fork the repo, create a branch and run `python3 -m unittest -v`. You can keep the change in your fork or open a PR linking the issue. Include your test results and redact hardware identifiers.
 
 ### P0 · Make a second desk easy to configure
 
@@ -75,7 +110,7 @@ These are planned changes. The checklist lives in the README so you can track pr
 
 ### P1 · Support more layouts and separate the hardware interfaces
 
-- [ ] [#8 · Make manual switching usable with any keyboard](https://github.com/tjspinks/Zaphodd/issues/8)
+- [x] [#8 · Make manual switching usable with any keyboard](https://github.com/tjspinks/Zaphodd/issues/8)
 - [ ] [#1 · Test sleep and wake without moving displays](https://github.com/tjspinks/Zaphodd/issues/1)
 - [ ] [#6 · Handle rapid flips, slow DDC responses and configurable timing](https://github.com/tjspinks/Zaphodd/issues/6)
 - [ ] [#9 · Separate switch triggers from monitor actions](https://github.com/tjspinks/Zaphodd/issues/9)
@@ -160,35 +195,6 @@ Run `sudo /usr/local/sbin/zaphodd MODE` on Linux. From a Mac with SSH access, us
 | `run` | Run the live watcher in the foreground |
 
 The watcher preserves split layouts. Use `mac` or `dell` to leave split mode. Stop the service before previewing again. Restart it after editing the config.
-
-### Manual-only setup (no keyboard receiver or watcher)
-
-You can leave the keyboard receiver unplugged. Run these steps on the Linux
-computer connected to both displays. It must be able to read both monitors over
-DDC/CI even when they show the other computer. Enable DDC/CI in each monitor menu.
-
-1. Install Python 3 and `ddcutil`, load `i2c-dev` if needed, and run
-   `sudo ddcutil detect`. Note each display's **text** serial.
-2. Copy `zaphodd.example.ini` to `/etc/zaphodd.ini` if no configuration exists.
-   Edit the two serials and the four input codes to match your cabling. The
-   names `mac` and `dell` identify the two input sets, not required brands.
-3. From the checkout, run `sudo python3 -I zaphodd.py status`. It should show
-   both inputs. Try `dell` and `mac` one at a time, checking `status` after
-   each. Try `left` or `right` for a split and `swap` to invert the layout.
-   Skip all watcher and service installation steps.
-
-If status cannot identify both monitors, wake them and check the serials,
-cables and input settings before retrying. A missing monitor at discovery
-prevents both writes. A display can still fail after a write starts; use its
-physical input menu if needed, then use `status` and a known working `mac` or
-`dell` command to recover.
-
-Optional shortcut: install the script to the root-owned path shown above
-(`sudo install -o root -g root -m 755 zaphodd.py /usr/local/sbin/zaphodd`).
-Configure your desktop's shortcut to launch a terminal running
-`sudo /usr/local/sbin/zaphodd swap` so it can ask for your password. Do not
-make the script user-writable, add a passwordless sudo rule, or bind the
-shortcut to an editable script in a home directory.
 
 ## How it works
 
