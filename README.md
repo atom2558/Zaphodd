@@ -161,6 +161,35 @@ Run `sudo /usr/local/sbin/zaphodd MODE` on Linux. From a Mac with SSH access, us
 
 The watcher preserves split layouts. Use `mac` or `dell` to leave split mode. Stop the service before previewing again. Restart it after editing the config.
 
+### Manual-only setup (no keyboard receiver or watcher)
+
+You can leave the keyboard receiver unplugged. Run these steps on the Linux
+computer connected to both displays. It must be able to read both monitors over
+DDC/CI even when they show the other computer. Enable DDC/CI in each monitor menu.
+
+1. Install Python 3 and `ddcutil`, load `i2c-dev` if needed, and run
+   `sudo ddcutil detect`. Note each display's **text** serial.
+2. Copy `zaphodd.example.ini` to `/etc/zaphodd.ini` if no configuration exists.
+   Edit the two serials and the four input codes to match your cabling. The
+   names `mac` and `dell` identify the two input sets, not required brands.
+3. From the checkout, run `sudo python3 -I zaphodd.py status`. It should show
+   both inputs. Try `dell` and `mac` one at a time, checking `status` after
+   each. Try `left` or `right` for a split and `swap` to invert the layout.
+   Skip all watcher and service installation steps.
+
+If status cannot identify both monitors, wake them and check the serials,
+cables and input settings before retrying. A missing monitor at discovery
+prevents both writes. A display can still fail after a write starts; use its
+physical input menu if needed, then use `status` and a known working `mac` or
+`dell` command to recover.
+
+Optional shortcut: install the script to the root-owned path shown above
+(`sudo install -o root -g root -m 755 zaphodd.py /usr/local/sbin/zaphodd`).
+Configure your desktop's shortcut to launch a terminal running
+`sudo /usr/local/sbin/zaphodd swap` so it can ask for your password. Do not
+make the script user-writable, add a passwordless sudo rule, or bind the
+shortcut to an editable script in a home directory.
+
 ## How it works
 
 1. Find the receiver by USB ID and HID descriptor signatures, independent of device numbering. Open the two vendor interfaces only. The program never reads the keyboard's typing interface.
